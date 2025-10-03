@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3 en raya</title>
+  <style>
+    :root {
+      --bg: #0a1120;
+      --panel: #151c2e;
+      --panel-2: #101624;
+      --text: #f1f5f9;
+      --muted: #7dd3fc;
+      --acc: #38bdf8;
+      --win: #4ade80;
+      --lose: #f472b6;
+      --draw: #fbbf24;
+      --shadow: 0 8px 32px rgba(0,0,0,.45);
+      --radius: 22px;
+      --glass: rgba(17, 24, 39, 0.7);
+      --glass-blur: blur(8px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #0e1a32 60%, transparent),
+                  radial-gradient(1200px 800px at 100% 100%, #0e1a32 60%, transparent),
+                  linear-gradient(120deg, #0a1120 60%, #1e293b 100%);
+      color: var(--text);
+      display: grid; place-items: center;
+      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(980px, 100%);
+      display: grid;
+      gap: 22px;
+      grid-template-columns: 1fr;
+      backdrop-filter: var(--glass-blur);
+      background: var(--glass);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1.5px solid #1e293b;
+      padding-bottom: 10px;
+    }
+
+    header {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border-radius: var(--radius) var(--radius) 0 0;
+      padding: 24px 28px 18px 28px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.18);
+      display: grid;
+      gap: 10px;
+      border-bottom: 1.5px solid #22304a;
+    }
+
+    .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+      letter-spacing: .5px;
+      color: var(--acc);
+      text-shadow: 0 2px 12px #0ea5e9a0;
+    }
+    .subtitle { color: var(--muted); font-size: 15px; font-weight: 500; }
+
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      background: linear-gradient(90deg, #1e293b 60%, #334155 100%);
+      color: var(--text);
+      border: 1.5px solid #334155;
+      padding: 11px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: 0 2px 12px #0ea5e930;
+      transition: transform .07s, background .18s, border-color .18s, box-shadow .18s;
+      font-size: 15px;
+      letter-spacing: .2px;
+    }
+    .btn:hover {
+      transform: translateY(-2px) scale(1.04);
+      background: linear-gradient(90deg, #2563eb 40%, #0ea5e9 100%);
+      color: #fff;
+      border-color: #38bdf8;
+      box-shadow: 0 4px 24px #0ea5e980;
+    }
+    .btn:active { transform: translateY(0) scale(1); }
+    .btn.acc {
+      background: linear-gradient(90deg, #0ea5e9 60%, #38bdf8 100%);
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 2px 16px #38bdf860;
+    }
+    .btn.acc:hover {
+      background: linear-gradient(90deg, #38bdf8 60%, #0ea5e9 100%);
+      border-color: #0ea5e9;
+    }
+
+    .select { position: relative; }
+    select {
+      appearance: none; -webkit-appearance: none; -moz-appearance: none;
+      background: #1e293b;
+      color: var(--text);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 11px 44px 11px 14px;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 2px 12px #0ea5e930;
+      transition: border-color .18s;
+    }
+    select:focus { border-color: var(--acc); outline: none; }
+    .select:after {
+      content: "▾";
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-52%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 18px;
+    }
+
+    main {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+      align-items: start;
+    }
+
+    .board {
+      background: linear-gradient(180deg, #172554, #1e293b 90%);
+      border: 2px solid #334155;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 2px 24px #0ea5e930;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      border-radius: 18px;
+      border: 2.5px solid #334155;
+      background: linear-gradient(120deg, #0e1a32 60%, #1e293b 100%);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-weight: 900;
+      letter-spacing: .5px;
+      font-size: clamp(38px, 7vw, 78px);
+      transition: transform .07s, background .18s, border-color .18s, box-shadow .18s;
+      user-select: none;
+      color: var(--acc);
+      box-shadow: 0 2px 12px #0ea5e930;
+    }
+    .cell:hover {
+      background: linear-gradient(120deg, #1e293b 60%, #38bdf8 100%);
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 4px 24px #0ea5e980;
+    }
+    .cell:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+    .cell.disabled { cursor: not-allowed; opacity: .5; filter: grayscale(.4); }
+    .cell.win {
+      background: linear-gradient(120deg, #0b2a1f 60%, #4ade80 100%);
+      border-color: #4ade80;
+      color: #fff;
+      box-shadow: 0 0 0 4px #4ade8055 inset, 0 4px 24px #4ade8080;
+      animation: winpulse 1.2s infinite alternate;
+    }
+    @keyframes winpulse {
+      0% { box-shadow: 0 0 0 4px #4ade8055 inset, 0 4px 24px #4ade8080; }
+      100% { box-shadow: 0 0 0 8px #4ade8030 inset, 0 8px 32px #4ade8040; }
+    }
+
+    .side {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1.5px solid #334155;
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 2px 12px #0ea5e930;
+    }
+
+    .status {
+      font-size: 18px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: .2px;
+      text-shadow: 0 1px 6px #0ea5e930;
+    }
+    .status strong { color: var(--acc); text-shadow: 0 1px 6px #0ea5e9a0; }
+
+    .score {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .score .box {
+      background: linear-gradient(120deg, #0e1a32 60%, #1e293b 100%);
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: var(--text);
+      box-shadow: 0 2px 12px #0ea5e930;
+      transition: border-color .18s, background .18s;
+    }
+    .score .box small {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 13px;
+      letter-spacing: .1px;
+    }
+
+    .score #scoreX { border-color: #38bdf8; }
+    .score #scoreO { border-color: #f472b6; }
+    .score #scoreD { border-color: #fbbf24; }
+
+    .panel strong { color: var(--acc); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 10px;
+      letter-spacing: .2px;
+      padding-bottom: 6px;
+      text-shadow: 0 1px 6px #0ea5e930;
+    }
+
+    @media (min-width: 900px) {
+      main { grid-template-columns: 1fr 1fr; }
+      .side { max-width: none; margin: 0; }
+      .board { margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Juego de tres en raya">
+    <header>
+      <div class="row">
+        <div>
+          <div class="title">3 en raya</div>
+          <div class="subtitle">Juega contra otra persona o contra la CPU. X empieza.</div>
+        </div>
+        <div class="controls">
+          <div class="select" title="Modo de juego">
+            <label for="mode" class="visually-hidden" aria-hidden="true" style="position:absolute;left:-9999px;">Modo</label>
+            <select id="mode" aria-label="Seleccionar modo de juego">
+              <option value="pvp">Jugador vs Jugador</option>
+              <option value="cpu">Jugador vs CPU</option>
+            </select>
+          </div>
+          <button class="btn" id="swap" title="Cambiar fichas">Cambiar X/O</button>
+          <button class="btn acc" id="new">Nueva partida</button>
+          <button class="btn" id="reset">Reiniciar marcador</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="board" id="board" aria-label="Tablero de 3 por 3" role="grid"></section>
+
+      <section class="side">
+        <div class="panel status" id="status">Turno de <strong>X</strong></div>
+        <div class="panel score">
+          <div class="box" id="scoreX"><small>Victorias X</small><span>0</span></div>
+          <div class="box" id="scoreO"><small>Victorias O</small><span>0</span></div>
+          <div class="box" id="scoreD"><small>Empates</small><span>0</span></div>
+        </div>
+        <div class="panel" style="display:grid; gap:8px;">
+          <strong>Atajos</strong>
+          <div class="subtitle">Numeros 1–9 para colocar en la celda correspondiente. N: nueva partida. R: reiniciar marcador.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>Hecho con ♥ en HTML, CSS y JavaScript</footer>
+  </div>
+
+  <script src="script.js">
+
+
+  </script>
+</body>
+</html>
